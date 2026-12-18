@@ -1,0 +1,28 @@
+﻿@inject ILogger<StateForm> Logger
+
+<p>Renderer: @RendererInfo.Name, interactive: @RendererInfo.IsInteractive</p>
+<p>Value: @(Value ?? "(none)")</p>
+
+<EditForm Model="this" FormName="set-value" Enhance OnValidSubmit="SetValueAsync">
+    <button type="submit" class="btn btn-primary">Set value</button>
+</EditForm>
+
+@code {
+    private static int _posts;
+
+    [PersistentState]
+    public string? Value { get; set; }
+
+    protected override void OnInitialized()
+        => Logger.LogInformation("StateForm initialized: renderer={Renderer} interactive={Interactive} value={Value}",
+            RendererInfo.Name, RendererInfo.IsInteractive, Value ?? "(none)");
+
+    // The await stands in for real work such as a database call. On a page with
+    // [StreamRendering] it makes the response to the POST a streamed one.
+    private async Task SetValueAsync()
+    {
+        await Task.Delay(100);
+        Value = $"post {Interlocked.Increment(ref _posts)}";
+        Logger.LogInformation("StateForm handler ran: value={Value}", Value);
+    }
+}

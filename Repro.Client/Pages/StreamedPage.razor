@@ -1,0 +1,21 @@
+﻿@page "/streamed"
+@attribute [StreamRendering]
+
+<PageTitle>Streamed</PageTitle>
+
+<h1>Streamed</h1>
+
+<p>
+    This page prerenders with [StreamRendering], then starts the WebAssembly runtime. Program.cs
+    holds the native runtime file for 15 seconds, so press Set value twice while the first line
+    below still says interactive: False. Each enhanced POST runs the handler on the server and the
+    page shows the value it wrote, with a higher post number each time.
+</p>
+<p>
+    Expected: the second value stays when the first line changes to interactive: True, as it does
+    on the Not streamed page. Actual: the value goes back to the first one, because each streamed
+    response adds its persisted state to the end of the body, the earlier one is never removed,
+    and the runtime reads the first one it finds.
+</p>
+
+<StateForm />
